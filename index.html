@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ink & Study — Timer Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@600;700&family=Oswald:wght@500;700&family=Pacifico&family=Press+Start+2P&family=Righteous&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --panel: #111113;
+            --surface: #18181b;
+            --border: #27272a;
+            --text: #fafafa;
+            --muted: #71717a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            scrollbar-width: thin;
+            scrollbar-color: transparent transparent;
+        }
+
+        *:hover {
+            scrollbar-color: #27272a transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: transparent;
+            border-radius: 999px;
+        }
+
+        *:hover::-webkit-scrollbar-thumb {
+            background: #27272a;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 52px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            color: var(--muted);
+            background: var(--surface);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .update-btn {
+            font-size: 0.72rem;
+            color: var(--text);
+            background: var(--surface);
+            padding: 3px 9px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .update-btn:hover {
+            border-color: var(--muted);
+            background: #202024;
+        }
+
+        .update-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f59e0b;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .modal-close {
+            width: 100%;
+            height: 34px;
+            margin-top: 4px;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .user img {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 365px 1fr;
+            height: calc(100vh - 52px);
+            overflow: hidden;
+        }
+
+        .controls {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .controls-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .controls-footer {
+            flex-shrink: 0;
+            padding: 12px 14px 10px;
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: visible;
+            }
+            .controls {
+                height: auto;
+                overflow: visible;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .controls-scroll {
+                overflow-y: visible;
+            }
+            .controls-footer {
+                position: sticky;
+                bottom: 0;
+            }
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s ease;
+        }
+
+        .section-card:hover {
+            border-color: #3f3f46;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.71rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text);
+            padding-bottom: 7px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            transition: padding-bottom 0.32s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+        }
+
+        .section-card.collapsed .section-title {
+            padding-bottom: 0;
+            border-bottom-color: transparent;
+        }
+
+        .title-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chevron-btn {
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .section-title:hover .chevron-btn {
+            background: var(--surface);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .chevron-icon {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section-card.collapsed .chevron-icon {
+            transform: rotate(-180deg);
+        }
+
+        .section-body-wrap {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section-card.collapsed .section-body-wrap {
+            grid-template-rows: 0fr;
+        }
+
+        .section-body {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding-top: 9px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding-top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section-card.collapsed .section-body {
+            opacity: 0;
+            transform: translateY(-6px);
+            padding-top: 0;
+            pointer-events: none;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .preset-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.73rem;
+            font-weight: 500;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-align: left;
+            transition: border-color 0.15s;
+        }
+
+        .preset-pill:hover {
+            border-color: var(--muted);
+        }
+
+        .preset-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .group-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.73rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .mono-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text);
+        }
+
+        .mini-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.68rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 500;
+            transition: border-color 0.15s;
+        }
+
+        .mini-btn:hover { border-color: var(--muted); }
+        .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .seg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--bg);
+            padding: 2px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .seg.two {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .seg button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 5px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .seg button:hover { color: var(--text); }
+        .seg button.active {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        select.input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 14px;
+            padding-right: 28px;
+        }
+
+        .font-custom-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .font-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .thumbs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .thumbs img {
+            width: 100%;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            opacity: 0.75;
+        }
+
+        .thumbs img:hover, .thumbs img.selected {
+            opacity: 1;
+            border-color: var(--text);
+        }
+
+        .browse-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.71rem;
+            color: var(--muted);
+        }
+
+        .browse-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .browse-links a {
+            color: var(--text);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--muted);
+            padding-bottom: 1px;
+        }
+
+        .browse-links a:hover {
+            border-bottom-color: var(--text);
+        }
+
+        .input {
+            width: 100%;
+            height: 31px;
+            padding: 0 9px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.78rem;
+            outline: none;
+        }
+
+        .input:focus { border-color: var(--muted); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .color-box {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0 8px;
+            border-radius: 6px;
+            height: 31px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 17px;
+            height: 17px;
+            background: none;
+            cursor: pointer;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        .hex {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 3px;
+            background: var(--surface);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text);
+            cursor: pointer;
+        }
+
+        .dropzone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 62px;
+            border: 1px dashed var(--border);
+            background: var(--bg);
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 0.74rem;
+            cursor: pointer;
+            text-align: center;
+            padding: 0 10px;
+            transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .dropzone:hover, .dropzone.drag-over {
+            border-color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 8px;
+        }
+
+        .reset-btn {
+            width: 100%;
+            height: 36px;
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+
+        .reset-btn:hover { border-color: var(--muted); }
+
+        .save-btn {
+            width: 100%;
+            height: 36px;
+            background: var(--text);
+            color: var(--bg);
+            font-weight: 600;
+            font-size: 0.82rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: opacity 0.15s;
+        }
+
+        .save-btn:hover { opacity: 0.9; }
+        .save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .unsaved-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f59e0b;
+            display: none;
+            flex-shrink: 0;
+        }
+
+        .save-btn.has-unsaved .unsaved-dot {
+            display: inline-block;
+        }
+
+        .msg {
+            text-align: center;
+            font-size: 0.73rem;
+            min-height: 15px;
+            color: var(--muted);
+        }
+
+        .stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .frame {
+            position: relative;
+            width: 100%;
+            max-width: 620px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .frame.drag-over {
+            border-color: var(--text);
+            box-shadow: 0 0 0 2px rgba(250, 250, 250, 0.2);
+        }
+
+        .frame-drop-hint {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            border: 2px dashed rgba(250, 250, 250, 0.45);
+            border-radius: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .frame.drag-over .frame-drop-hint {
+            opacity: 1;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .meta {
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.74rem;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .preview-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-modes {
+            display: flex;
+            gap: 5px;
+        }
+
+        .preview-modes button {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+
+        .preview-modes button.active {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span>Ink & Study</span>
+            <span class="tag">Timer Studio</span>
+            <button type="button" class="update-btn" onclick="openUpdateModal()">
+                <span class="update-dot"></span>
+                <span>Marketplace</span>
+            </button>
+        </div>
+        <div class="user" id="userBadge">
+            <span id="userNameDisplay">Guest</span>
+        </div>
+    </header>
+
+    <div class="modal-backdrop" id="updateModal" onclick="if (event.target === this) closeUpdateModal()">
+        <div class="modal-card">
+            <div class="modal-title">
+                <span>Theme Marketplace</span>
+                <button type="button" class="mini-btn" onclick="closeUpdateModal()">✕</button>
+            </div>
+            <p class="modal-desc">
+                The Theme Marketplace is currently under development. Soon you will be able to publish, share, and trade custom timer themes here.
+            </p>
+            <button type="button" class="modal-close" onclick="closeUpdateModal()">Got it</button>
+        </div>
+    </div>
+
+    <main class="layout">
+        <aside class="controls">
+            <div class="controls-scroll">
+
+                <div class="section-card">
+                    <div class="section-title" onclick="toggleCard(this)">
+                        <span>Quick Presets</span>
+                        <div class="title-actions">
+                            <button type="button" class="chevron-btn" aria-label="Toggle section">
+                                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body-wrap">
+                        <div class="section-body">
+                            <div class="presets-grid">
+                                <button type="button" class="preset-pill" onclick="applyThemePreset('minimal')">
+                                    <span class="preset-dot" style="background: #d48c46;"></span>Minimal Dark
+                                </button>
+                                <button type="button" class="preset-pill" onclick="applyThemePreset('cyberpunk')">
+                                    <span class="preset-dot" style="background: #00f5d4;"></span>Cyberpunk Neon
+                                </button>
+                                <button type="button" class="preset-pill" onclick="applyThemePreset('lofi')">
+                                    <span class="preset-dot" style="background: #e09f5a;"></span>Lo-Fi Coffee
+                                </button>
+                                <button type="button" class="preset-pill" onclick="applyThemePreset('arcade')">
+                                    <span class="preset-dot" style="background: #a855f7;"></span>Retro Arcade
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title" onclick="toggleCard(this)">
+                        <span>Layout & Style</span>
+                        <div class="title-actions">
+                            <button type="button" class="chevron-btn" aria-label="Toggle section">
+                                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body-wrap">
+                        <div class="section-body">
+                            <div>
+                                <div class="group-head"><span>Frame Style</span></div>
+                                <div class="seg" id="layoutPills">
+                                    <button class="active" data-val="classic" onclick="setOption('layout', 'classic')">Classic</button>
+                                    <button data-val="ring" onclick="setOption('layout', 'ring')">Ring</button>
+                                    <button data-val="glass" onclick="setOption('layout', 'glass')">Glass</button>
+                                </div>
+                            </div>
+
+                            <div id="glassControls" style="display: none; flex-direction: column; gap: 8px;">
+                                <div class="two-col">
+                                    <div>
+                                        <div class="group-head"><span>Glass Tint</span></div>
+                                        <div class="color-box">
+                                            <input type="color" id="glassColor" value="#0f172a" oninput="onUserEdit()">
+                                            <span class="hex" id="glassHex">#0f172a</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="group-head"><span>Glass Border</span></div>
+                                        <div class="seg two" id="glassBorderPills">
+                                            <button class="active" data-val="true" onclick="setGlassBorder(true, true)">Accent</button>
+                                            <button data-val="false" onclick="setGlassBorder(false, true)">None</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="group-head"><span>Glass Opacity</span><span class="mono-val" id="glassOpacityVal">45%</span></div>
+                                    <input type="range" id="glassOpacity" min="10" max="80" value="45" oninput="onUserEdit()">
+                                </div>
+                            </div>
+
+                            <div class="two-col">
+                                <div>
+                                    <div class="group-head"><span>Accent Color</span></div>
+                                    <div class="color-box">
+                                        <input type="color" id="accentColor" value="#d48c46" oninput="onUserEdit()">
+                                        <span class="hex" id="accentHex">#d48c46</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="group-head"><span>Status Text</span></div>
+                                    <input type="text" class="input" id="taglineInput" value="in session" maxlength="24" oninput="onUserEdit()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title" onclick="toggleCard(this)">
+                        <span>Clock</span>
+                        <div class="title-actions">
+                            <a href="https://fonts.google.com" target="_blank" rel="noopener" class="mini-btn" onclick="event.stopPropagation()">Google Fonts ↗</a>
+                            <button type="button" class="chevron-btn" aria-label="Toggle section">
+                                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body-wrap">
+                        <div class="section-body">
+                            <div class="two-col" style="grid-template-columns: 1.4fr 1fr;">
+                                <div>
+                                    <div class="group-head"><span>Font Family</span></div>
+                                    <select class="input" id="fontSelect" onchange="handleFontDropdown(this.value)">
+                                        <option value="JetBrains Mono">JetBrains Mono</option>
+                                        <option value="Orbitron">Orbitron (Sci-Fi)</option>
+                                        <option value="Bebas Neue">Bebas Neue (Tall)</option>
+                                        <option value="Silkscreen">Silkscreen (Pixel)</option>
+                                        <option value="Press Start 2P">Press Start 2P (Arcade)</option>
+                                        <option value="Cinzel">Cinzel (Royal)</option>
+                                        <option value="Righteous">Righteous (Retro)</option>
+                                        <option value="Pacifico">Pacifico (Script)</option>
+                                        <option value="Space Grotesk">Space Grotesk</option>
+                                        <option value="Oswald">Oswald</option>
+                                        <option value="__custom__">Custom Font...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="group-head"><span>Clock Color</span></div>
+                                    <div class="color-box">
+                                        <input type="color" id="textColor" value="#f5ebd6" oninput="onUserEdit()">
+                                        <span class="hex" id="textHex">#f5ebd6</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="group-head"><span>Clock Size</span><span class="mono-val" id="clockSizeVal">140px</span></div>
+                                <input type="range" id="clockSize" min="70" max="165" value="140" oninput="onUserEdit()">
+                            </div>
+
+                            <div class="font-custom-box" id="customFontBox" style="display: none;">
+                                <div class="font-row">
+                                    <input type="text" class="input" id="customFontInput" placeholder="e.g. Rubik, Anton, Chakra Petch" onkeydown="if(event.key==='Enter') applyCustomGoogleFont()">
+                                    <button class="mini-btn" onclick="applyCustomGoogleFont()">Apply</button>
+                                </div>
+                                <label class="mini-btn" style="text-align: center; display: block; padding: 5px;">
+                                    Or upload .TTF / .OTF font file
+                                    <input type="file" id="fontFileInput" accept=".ttf,.otf" style="display: none;" onchange="handleFontFileUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title" onclick="toggleCard(this)">
+                        <span>Background</span>
+                        <div class="title-actions">
+                            <button class="mini-btn" id="syncAvatarBtn" onclick="event.stopPropagation(); syncAvatarColors()" disabled>Sync Avatar Colors</button>
+                            <button type="button" class="chevron-btn" aria-label="Toggle section">
+                                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body-wrap">
+                        <div class="section-body">
+                            <div>
+                                <div class="seg" id="bgPills" style="margin-bottom: 8px;">
+                                    <button class="active" data-val="gradient" onclick="switchBgType('gradient', true)">Gradient</button>
+                                    <button data-val="preset_img" onclick="switchBgType('preset_img', true)">Presets</button>
+                                    <button data-val="image" onclick="switchBgType('image', true)">Upload</button>
+                                </div>
+
+                                <div id="gradientControls" class="two-col">
+                                    <div class="color-box">
+                                        <input type="color" id="color1" value="#18181b" oninput="onUserEdit()">
+                                        <span class="hex" id="c1Hex">#18181b</span>
+                                    </div>
+                                    <div class="color-box">
+                                        <input type="color" id="color2" value="#27272a" oninput="onUserEdit()">
+                                        <span class="hex" id="c2Hex">#27272a</span>
+                                    </div>
+                                </div>
+
+                                <div id="onlineControls" style="display: none;">
+                                    <div class="thumbs" id="wallpapersGrid"></div>
+                                    <div class="browse-bar">
+                                        <span>More wallpapers:</span>
+                                        <div class="browse-links">
+                                            <a href="https://unsplash.com/s/photos/dark-minimal-aesthetic" target="_blank" rel="noopener">Unsplash ↗</a>
+                                            <a href="https://www.pexels.com/search/dark%20aesthetic/" target="_blank" rel="noopener">Pexels ↗</a>
+                                        </div>
+                                    </div>
+                                    <input type="text" class="input" id="customUrlInput" placeholder="Paste direct image URL (https://...)" oninput="loadOnlineImage(this.value, true)" onchange="loadOnlineImage(this.value, true)">
+                                </div>
+
+                                <div id="imageControls" style="display: none;">
+                                    <label class="dropzone" id="bgDropzone" for="bgFile">
+                                        Click, drag & drop, or paste image (Ctrl+V)
+                                        <input type="file" id="bgFile" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="group-head"><span>Overlay</span></div>
+                                <div class="seg" id="overlayPills">
+                                    <button class="active" data-val="none" onclick="setOption('overlay', 'none')">None</button>
+                                    <button data-val="dots" onclick="setOption('overlay', 'dots')">Dots</button>
+                                    <button data-val="vignette" onclick="setOption('overlay', 'vignette')">Vignette</button>
+                                </div>
+                            </div>
+
+                            <div class="two-col">
+                                <div>
+                                    <div class="group-head"><span>Blur</span><span class="mono-val" id="blurVal">0px</span></div>
+                                    <input type="range" id="blurLevel" min="0" max="18" value="0" oninput="onUserEdit()">
+                                </div>
+                                <div>
+                                    <div class="group-head"><span>Dim</span><span class="mono-val" id="dimVal">25%</span></div>
+                                    <input type="range" id="dimLevel" min="0" max="80" value="25" oninput="onUserEdit()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="controls-footer">
+                <div class="actions-row">
+                    <button class="reset-btn" type="button" onclick="resetToDefaults()">Default</button>
+                    <button class="save-btn" id="saveBtn" onclick="saveTheme()">
+                        <span class="unsaved-dot"></span>
+                        <span>Save Changes</span>
+                    </button>
+                </div>
+                <div class="msg" id="statusMsg"></div>
+            </div>
+        </aside>
+
+        <section class="stage">
+            <div class="frame" id="canvasFrame">
+                <canvas id="timerCanvas" width="1000" height="750"></canvas>
+                <div class="frame-drop-hint">Drop image to set as background</div>
+            </div>
+            <div class="meta">
+                <div class="preview-group">
+                    <div class="preview-modes" id="previewModes">
+                        <button class="active" onclick="setMockCount(0, this)">Solo</button>
+                        <button onclick="setMockCount(12, this)">12 Members</button>
+                        <button onclick="setMockCount(25, this)">25 Members</button>
+                    </div>
+                    <div class="preview-modes" id="stateModes">
+                        <button class="active" onclick="setMockState('active', this)">Focus</button>
+                        <button onclick="setMockState('break', this)">Break</button>
+                        <button onclick="setMockState('overtime', this)">Overtime</button>
+                    </div>
+                </div>
+                <span>1000x750</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const sessionToken = params.get('token');
+        const DEFAULT_REMOTE_API = 'https://YOUR-BOT-HOST-DOMAIN';
+        const customApiParam = params.get('api');
+        const API_BASE = customApiParam
+            ? customApiParam.replace(/\/+$/, '')
+            : (window.location.hostname.endsWith('github.io') ? DEFAULT_REMOTE_API : '');
+        const DRAFT_STORAGE_KEY = 'ink_study_timer_draft_v1';
+
+        const FONT_SCALE = {
+            'JetBrains Mono': 1.0,
+            'Orbitron': 0.96,
+            'Bebas Neue': 1.24,
+            'Silkscreen': 0.92,
+            'Press Start 2P': 0.72,
+            'Cinzel': 1.02,
+            'Righteous': 1.0,
+            'Pacifico': 1.12,
+            'Space Grotesk': 1.04,
+            'Oswald': 1.16
+        };
+
+        let userAvatarObj = null;
+        let mockMemberCount = 0;
+        let mockState = 'active';
+        let fontRequestId = 0;
+        let hasUnsavedChanges = false;
+        let isInitializing = true;
+
+        function openUpdateModal() {
+            const modal = document.getElementById('updateModal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeUpdateModal() {
+            const modal = document.getElementById('updateModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function collectCurrentState() {
+            return {
+                bgType: currentBgType,
+                c1: document.getElementById('color1').value,
+                c2: document.getElementById('color2').value,
+                imageData: activeImageData,
+                customUrl: document.getElementById('customUrlInput').value,
+                accentColor: document.getElementById('accentColor').value,
+                glassColor: document.getElementById('glassColor').value,
+                glassOpacity: parseInt(document.getElementById('glassOpacity').value),
+                glassBorder: currentGlassBorder,
+                textColor: document.getElementById('textColor').value,
+                clockSize: parseInt(document.getElementById('clockSize').value) || 140,
+                blurLevel: parseInt(document.getElementById('blurLevel').value),
+                dimLevel: parseInt(document.getElementById('dimLevel').value),
+                tagline: document.getElementById('taglineInput').value,
+                layoutStyle: currentLayout,
+                fontStyle: currentFont,
+                overlayEffect: currentOverlay
+            };
+        }
+
+        function saveDraftToStorage() {
+            if (isInitializing) return;
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(collectCurrentState()));
+            } catch (e) {}
+        }
+
+        function loadDraftFromStorage() {
+            try {
+                const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function clearDraftFromStorage() {
+            try {
+                localStorage.removeItem(DRAFT_STORAGE_KEY);
+            } catch (e) {}
+        }
+
+        function setUnsavedState(dirty) {
+            hasUnsavedChanges = Boolean(dirty);
+            const saveBtn = document.getElementById('saveBtn');
+            if (saveBtn && !saveBtn.disabled) {
+                saveBtn.classList.toggle('has-unsaved', hasUnsavedChanges);
+            }
+            if (hasUnsavedChanges) {
+                saveDraftToStorage();
+            }
+        }
+
+        function onUserEdit() {
+            setUnsavedState(true);
+            renderCanvas();
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges && sessionToken) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeUpdateModal();
+            const isSaveKey = e.code === 'KeyS' || (e.key && e.key.toLowerCase() === 's') || e.key === 'س' || e.keyCode === 83;
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && isSaveKey) {
+                e.preventDefault();
+                e.stopPropagation();
+                const saveBtn = document.getElementById('saveBtn');
+                if (saveBtn && !saveBtn.disabled) {
+                    saveTheme();
+                }
+            }
+        }, true);
+
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+
+            for (const item of items) {
+                if (item.type && item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        processImageFile(file, true);
+                        break;
+                    }
+                }
+            }
+        });
+
+        function toggleCard(headerEl) {
+            const card = headerEl.closest('.section-card');
+            if (card) card.classList.toggle('collapsed');
+        }
+
+        const WALLPAPERS = [
+            'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1000&q=80'
+        ];
+
+        const THEME_PRESETS = {
+            minimal: {
+                layout: 'classic',
+                overlay: 'none',
+                bgType: 'gradient',
+                c1: '#18181b',
+                c2: '#27272a',
+                accent: '#d48c46',
+                glassColor: '#0f172a',
+                glassOpacity: 45,
+                glassBorder: true,
+                textColor: '#f5ebd6',
+                font: 'JetBrains Mono',
+                clockSize: 140,
+                blur: 0,
+                dim: 25
+            },
+            cyberpunk: {
+                layout: 'glass',
+                overlay: 'dots',
+                bgType: 'gradient',
+                c1: '#090514',
+                c2: '#1f0c38',
+                accent: '#00f5d4',
+                glassColor: '#120826',
+                glassOpacity: 55,
+                glassBorder: true,
+                textColor: '#ffffff',
+                font: 'Orbitron',
+                clockSize: 125,
+                blur: 0,
+                dim: 20
+            },
+            lofi: {
+                layout: 'glass',
+                overlay: 'vignette',
+                bgType: 'preset_img',
+                wallpaper: WALLPAPERS[1],
+                accent: '#e09f5a',
+                glassColor: '#261a14',
+                glassOpacity: 50,
+                glassBorder: true,
+                textColor: '#fdf4e7',
+                font: 'Space Grotesk',
+                clockSize: 140,
+                blur: 3,
+                dim: 35
+            },
+            arcade: {
+                layout: 'ring',
+                overlay: 'dots',
+                bgType: 'gradient',
+                c1: '#120d24',
+                c2: '#241445',
+                accent: '#a855f7',
+                glassColor: '#0f172a',
+                glassOpacity: 45,
+                glassBorder: true,
+                textColor: '#fde047',
+                font: 'Press Start 2P',
+                clockSize: 96,
+                blur: 0,
+                dim: 20
+            }
+        };
+
+        const BUILTIN_FONTS = new Set([
+            'Inter',
+            'JetBrains Mono',
+            'Orbitron',
+            'Bebas Neue',
+            'Silkscreen',
+            'Press Start 2P',
+            'Cinzel',
+            'Righteous',
+            'Pacifico',
+            'Space Grotesk',
+            'Oswald'
+        ]);
+
+        const canvas = document.getElementById('timerCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentBgType = 'gradient';
+        let currentLayout = 'classic';
+        let currentFont = 'JetBrains Mono';
+        let currentOverlay = 'none';
+        let currentGlassBorder = true;
+        let activeImageObj = null;
+        let activeImageData = '';
+        const loadedCustomFonts = new Set();
+
+        const grid = document.getElementById('wallpapersGrid');
+        WALLPAPERS.forEach(url => {
+            const img = document.createElement('img');
+            img.src = url;
+            img.onclick = () => {
+                document.querySelectorAll('#wallpapersGrid img').forEach(el => el.classList.remove('selected'));
+                img.classList.add('selected');
+                loadOnlineImage(url, true);
+            };
+            grid.appendChild(img);
+        });
+
+        async function applyThemePreset(key, markDirty = true) {
+            const p = THEME_PRESETS[key];
+            if (!p) return;
+
+            setOption('layout', p.layout, false);
+            setOption('overlay', p.overlay, false);
+            setGlassBorder(p.glassBorder, false);
+
+            document.getElementById('accentColor').value = p.accent;
+            document.getElementById('glassColor').value = p.glassColor;
+            document.getElementById('glassOpacity').value = p.glassOpacity;
+            document.getElementById('textColor').value = p.textColor;
+            document.getElementById('clockSize').value = p.clockSize || 140;
+            document.getElementById('blurLevel').value = p.blur;
+            document.getElementById('dimLevel').value = p.dim;
+
+            const sel = document.getElementById('fontSelect');
+            sel.value = p.font;
+            document.getElementById('customFontBox').style.display = 'none';
+            await loadBrowserGoogleFont(p.font);
+
+            if (p.bgType === 'preset_img' && p.wallpaper) {
+                switchBgType('preset_img', false);
+                document.querySelectorAll('#wallpapersGrid img').forEach(el => {
+                    el.classList.toggle('selected', el.src === p.wallpaper);
+                });
+                loadOnlineImage(p.wallpaper, false);
+            } else {
+                switchBgType('gradient', false);
+                document.getElementById('color1').value = p.c1;
+                document.getElementById('color2').value = p.c2;
+                activeImageObj = null;
+                activeImageData = '';
+                renderCanvas();
+            }
+            if (markDirty) setUnsavedState(true);
+        }
+
+        async function resetToDefaults() {
+            await applyThemePreset('minimal', false);
+            document.getElementById('taglineInput').value = 'in session';
+            document.getElementById('customUrlInput').value = '';
+            document.getElementById('customFontInput').value = '';
+            clearDraftFromStorage();
+            const status = document.getElementById('statusMsg');
+            status.style.color = '#71717a';
+            status.innerText = 'Reset to default. Click Save Changes to apply.';
+            setUnsavedState(true);
+        }
+
+        function hexToRgba(hex, alpha) {
+            const clean = (hex || '#0f172a').replace('#', '');
+            const num = parseInt(clean, 16);
+            if (isNaN(num)) return `rgba(15, 23, 42, ${alpha})`;
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        async function waitForFontReady(familyName) {
+            try {
+                await Promise.race([
+                    document.fonts.load(`700 80px "${familyName}"`),
+                    new Promise(r => setTimeout(r, 1200))
+                ]);
+                await Promise.race([
+                    document.fonts.load(`400 80px "${familyName}"`),
+                    new Promise(r => setTimeout(r, 1200))
+                ]);
+                await Promise.race([
+                    document.fonts.ready,
+                    new Promise(r => setTimeout(r, 1500))
+                ]);
+            } catch (e) {}
+        }
+
+        async function loadBrowserGoogleFont(familyName) {
+            if (!familyName) return;
+            const reqId = ++fontRequestId;
+            currentFont = familyName;
+
+            const linkId = 'gfont-' + familyName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            if (!BUILTIN_FONTS.has(familyName) && !document.getElementById(linkId)) {
+                const link = document.createElement('link');
+                link.id = linkId;
+                link.rel = 'stylesheet';
+                link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(familyName)}:wght@400;700&display=swap`;
+                document.head.appendChild(link);
+            }
+
+            await waitForFontReady(familyName);
+            if (reqId !== fontRequestId) return;
+
+            loadedCustomFonts.add(familyName);
+            renderCanvas();
+        }
+
+        function handleFontDropdown(val) {
+            const customBox = document.getElementById('customFontBox');
+            if (val === '__custom__') {
+                customBox.style.display = 'flex';
+            } else {
+                customBox.style.display = 'none';
+                loadBrowserGoogleFont(val).then(() => setUnsavedState(true));
+            }
+        }
+
+        function applyCustomGoogleFont() {
+            const raw = document.getElementById('customFontInput').value.trim();
+            if (!raw) return;
+            loadBrowserGoogleFont(raw).then(() => setUnsavedState(true));
+        }
+
+        async function handleFontFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reqId = ++fontRequestId;
+            const status = document.getElementById('statusMsg');
+            status.style.color = '#71717a';
+            status.innerText = 'Uploading font...';
+
+            const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9\s\-]/g, '').trim() || 'CustomFont';
+            const reader = new FileReader();
+
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                try {
+                    const fontFace = new FontFace(baseName, `url(${dataUrl})`);
+                    await fontFace.load();
+                    document.fonts.add(fontFace);
+                    await document.fonts.ready;
+
+                    if (reqId !== fontRequestId) return;
+                    loadedCustomFonts.add(baseName);
+                    currentFont = baseName;
+                    renderCanvas();
+
+                    const res = await fetch(`${API_BASE}/api/upload-font`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            token: sessionToken,
+                            fontName: baseName,
+                            fontData: dataUrl
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (reqId !== fontRequestId) return;
+
+                    if (data.success) {
+                        currentFont = data.fontName;
+                        status.style.color = '#22c55e';
+                        status.innerText = `Font "${data.fontName}" applied.`;
+                        setUnsavedState(true);
+                        renderCanvas();
+                    } else {
+                        status.style.color = '#ef4444';
+                        status.innerText = data.error || 'Font upload failed.';
+                    }
+                } catch (err) {
+                    if (reqId !== fontRequestId) return;
+                    status.style.color = '#ef4444';
+                    status.innerText = 'Invalid font file.';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+        }
+
+        function syncAvatarColors() {
+            if (!userAvatarObj) return;
+            const tmp = document.createElement('canvas');
+            tmp.width = 40;
+            tmp.height = 40;
+            const tctx = tmp.getContext('2d');
+            tctx.drawImage(userAvatarObj, 0, 0, 40, 40);
+
+            const data = tctx.getImageData(0, 0, 40, 40).data;
+            let bestAccent = { r: 212, g: 140, b: 70, score: -1 };
+            let rSum = 0, gSum = 0, bSum = 0, count = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+                if (a < 128) continue;
+
+                rSum += r; gSum += g; bSum += b; count++;
+
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const sat = max === 0 ? 0 : (max - min) / max;
+                const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+                if (lum > 0.25 && lum < 0.85) {
+                    const score = sat * 2 + (1 - Math.abs(lum - 0.55));
+                    if (score > bestAccent.score) {
+                        bestAccent = { r, g, b, score };
+                    }
+                }
+            }
+
+            if (count > 0) {
+                const avgR = rSum / count;
+                const avgG = gSum / count;
+                const avgB = bSum / count;
+
+                const dark1 = rgbToHex(avgR * 0.22, avgG * 0.22, avgB * 0.25);
+                const dark2 = rgbToHex(bestAccent.r * 0.28, bestAccent.g * 0.28, bestAccent.b * 0.32);
+                const accentHex = rgbToHex(bestAccent.r, bestAccent.g, bestAccent.b);
+
+                switchBgType('gradient', false);
+                document.getElementById('color1').value = dark1;
+                document.getElementById('color2').value = dark2;
+                document.getElementById('accentColor').value = accentHex;
+                document.getElementById('glassColor').value = dark1;
+                document.getElementById('textColor').value = '#f8fafc';
+                setUnsavedState(true);
+                renderCanvas();
+            }
+        }
+
+        function setMockCount(count, btn) {
+            mockMemberCount = count;
+            document.querySelectorAll('#previewModes button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCanvas();
+        }
+
+        function setMockState(state, btn) {
+            mockState = state;
+            document.querySelectorAll('#stateModes button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCanvas();
+        }
+
+        function setGlassBorder(enabled, markDirty = true) {
+            currentGlassBorder = Boolean(enabled);
+            document.getElementById('glassBorderPills').querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', (btn.dataset.val === 'true') === currentGlassBorder);
+            });
+            if (markDirty) setUnsavedState(true);
+            renderCanvas();
+        }
+
+        function setOption(group, val, markDirty = true) {
+            if (group === 'layout') {
+                currentLayout = val;
+                document.getElementById('glassControls').style.display = val === 'glass' ? 'flex' : 'none';
+            }
+            if (group === 'overlay') currentOverlay = val;
+
+            document.getElementById(`${group}Pills`).querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.val === val);
+            });
+            if (markDirty) setUnsavedState(true);
+            renderCanvas();
+        }
+
+        function loadOnlineImage(url, markDirty = true) {
+            if (!url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                activeImageObj = img;
+                activeImageData = url;
+                if (markDirty) setUnsavedState(true);
+                renderCanvas();
+            };
+            img.src = url;
+        }
+
+        function switchBgType(type, markDirty = true) {
+            currentBgType = type;
+            document.getElementById('bgPills').querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.val === type);
+            });
+
+            document.getElementById('gradientControls').style.display = type === 'gradient' ? 'grid' : 'none';
+            document.getElementById('onlineControls').style.display = type === 'preset_img' ? 'block' : 'none';
+            document.getElementById('imageControls').style.display = type === 'image' ? 'block' : 'none';
+
+            if (type === 'preset_img' && !activeImageData) {
+                loadOnlineImage(WALLPAPERS[0], markDirty);
+            }
+            if (markDirty) setUnsavedState(true);
+            renderCanvas();
+        }
+
+        function processImageFile(file, fromPaste = false) {
+            if (!file || !file.type.startsWith('image/')) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = 1000;
+                    offCanvas.height = 750;
+                    const offCtx = offCanvas.getContext('2d');
+
+                    const scale = Math.max(1000 / img.width, 750 / img.height);
+                    const w = img.width * scale;
+                    const h = img.height * scale;
+                    offCtx.drawImage(img, (1000 - w) / 2, (750 - h) / 2, w, h);
+
+                    activeImageData = offCanvas.toDataURL('image/jpeg', 0.8);
+                    const finalImg = new Image();
+                    finalImg.onload = () => {
+                        activeImageObj = finalImg;
+                        if (currentBgType !== 'image') {
+                            switchBgType('image', false);
+                        }
+                        if (fromPaste) {
+                            const status = document.getElementById('statusMsg');
+                            status.style.color = '#22c55e';
+                            status.innerText = 'Image pasted from clipboard.';
+                        }
+                        setUnsavedState(true);
+                        renderCanvas();
+                    };
+                    finalImg.src = activeImageData;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            processImageFile(file, false);
+        }
+
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('bgDropzone');
+            const frame = document.getElementById('canvasFrame');
+
+            [dropzone, frame].forEach(target => {
+                if (!target) return;
+                ['dragenter', 'dragover'].forEach(evtName => {
+                    target.addEventListener(evtName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        target.classList.add('drag-over');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evtName => {
+                    target.addEventListener(evtName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        target.classList.remove('drag-over');
+                    });
+                });
+                target.addEventListener('drop', (e) => {
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) processImageFile(file, false);
+                });
+            });
+        }
+
+        async function applyDraftState(draft) {
+            if (!draft) return;
+
+            document.getElementById('accentColor').value = draft.accentColor || '#d48c46';
+            document.getElementById('glassColor').value = draft.glassColor || '#0f172a';
+            document.getElementById('glassOpacity').value = draft.glassOpacity ?? 45;
+            document.getElementById('textColor').value = draft.textColor || '#f5ebd6';
+            document.getElementById('clockSize').value = draft.clockSize || 140;
+            document.getElementById('blurLevel').value = draft.blurLevel ?? 0;
+            document.getElementById('dimLevel').value = draft.dimLevel ?? 25;
+            document.getElementById('taglineInput').value = draft.tagline || 'in session';
+            if (draft.customUrl) document.getElementById('customUrlInput').value = draft.customUrl;
+
+            if (draft.layoutStyle) setOption('layout', draft.layoutStyle, false);
+            if (draft.overlayEffect) setOption('overlay', draft.overlayEffect, false);
+            setGlassBorder(draft.glassBorder !== false, false);
+
+            if (draft.fontStyle) {
+                const sel = document.getElementById('fontSelect');
+                const existsInDropdown = Array.from(sel.options).some(opt => opt.value === draft.fontStyle);
+                if (existsInDropdown) {
+                    sel.value = draft.fontStyle;
+                } else {
+                    sel.value = '__custom__';
+                    document.getElementById('customFontBox').style.display = 'flex';
+                    document.getElementById('customFontInput').value = draft.fontStyle;
+                }
+                await loadBrowserGoogleFont(draft.fontStyle);
+            }
+
+            if ((draft.bgType === 'image' || draft.bgType === 'preset_img') && draft.imageData) {
+                switchBgType(draft.bgType, false);
+                loadOnlineImage(draft.imageData, false);
+            } else {
+                switchBgType('gradient', false);
+                if (draft.c1) document.getElementById('color1').value = draft.c1;
+                if (draft.c2) document.getElementById('color2').value = draft.c2;
+                renderCanvas();
+            }
+        }
+
+        function truncateText(text, maxWidth) {
+            if (ctx.measureText(text).width <= maxWidth) return text;
+            let t = text;
+            while (t.length > 0 && ctx.measureText(t + '..').width > maxWidth) {
+                t = t.slice(0, -1);
+            }
+            return t + '..';
+        }
+
+        function drawPreviewGrid(count) {
+            if (count === 0) return;
+            const areaX = 30, areaY = 505, areaW = 940, areaH = 215;
+
+            let cols = 5, rows = 3, gap = 10;
+            if (count > 20) { cols = 6; rows = 5; gap = 6; }
+            else if (count > 15) { cols = 5; rows = 4; gap = 8; }
+            else if (count > 10) { cols = 5; rows = 3; gap = 9; }
+
+            const maxSlots = cols * rows;
+            const visibleCount = Math.min(count, maxSlots);
+            const cardW = (areaW - gap * (cols - 1)) / cols;
+            const cardH = (areaH - gap * (rows - 1)) / rows;
+            const isCompact = rows >= 4;
+
+            const avSize = isCompact ? Math.min(26, cardH - 10) : Math.min(38, cardH - 16);
+            const nameSize = isCompact ? 12 : 14;
+            const subSize = isCompact ? 10 : 12;
+            const radius = isCompact ? 7 : 10;
+
+            const names = ['HABIBA', 'Rose', 'melo', 'SUNDAY', 'Mozzar_Ella', 'Youssef', 'Nour', 'Omar', 'Salma', 'Ziad', 'Maya', 'Kareem'];
+
+            for (let i = 0; i < visibleCount; i++) {
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                const x = areaX + col * (cardW + gap);
+                const y = areaY + row * (cardH + gap);
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 18, 24, 0.65)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x, y, cardW, cardH, radius);
+                ctx.fill();
+                ctx.stroke();
+
+                const padX = isCompact ? 7 : 10;
+                const avX = x + padX;
+                const avY = y + (cardH - avSize) / 2;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                if (userAvatarObj) {
+                    ctx.drawImage(userAvatarObj, avX, avY, avSize, avSize);
+                } else {
+                    ctx.fillStyle = '#3f3f46';
+                    ctx.fillRect(avX, avY, avSize, avSize);
+                }
+                ctx.restore();
+
+                const textX = avX + avSize + (isCompact ? 7 : 10);
+                const maxTextW = cardW - (textX - x) - 6;
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = `bold ${nameSize}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.fillText(truncateText(names[i % names.length], maxTextW), textX, isCompact ? y + cardH * 0.44 : y + cardH * 0.43);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `${subSize}px Inter, sans-serif`;
+                ctx.fillText(truncateText(`${(i + 1) * 3}m`, maxTextW), textX, isCompact ? y + cardH * 0.80 : y + cardH * 0.76);
+                ctx.restore();
+            }
+        }
+
+        function renderCanvas() {
+            const c1 = document.getElementById('color1').value;
+            const c2 = document.getElementById('color2').value;
+            const baseAccent = document.getElementById('accentColor').value;
+            const glassHex = document.getElementById('glassColor').value;
+            const glassOpacity = parseInt(document.getElementById('glassOpacity').value) / 100;
+            const mainText = document.getElementById('textColor').value;
+            const baseClockSize = parseInt(document.getElementById('clockSize').value) || 140;
+            const blur = parseInt(document.getElementById('blurLevel').value);
+            const dim = parseInt(document.getElementById('dimLevel').value) / 100;
+            const baseTagline = document.getElementById('taglineInput').value || 'in session';
+
+            document.getElementById('c1Hex').innerText = c1;
+            document.getElementById('c2Hex').innerText = c2;
+            document.getElementById('accentHex').innerText = baseAccent;
+            document.getElementById('glassHex').innerText = glassHex;
+            document.getElementById('glassOpacityVal').innerText = Math.round(glassOpacity * 100) + '%';
+            document.getElementById('textHex').innerText = mainText;
+            document.getElementById('clockSizeVal').innerText = baseClockSize + 'px';
+            document.getElementById('blurVal').innerText = blur + 'px';
+            document.getElementById('dimVal').innerText = Math.round(dim * 100) + '%';
+
+            let accent = baseAccent;
+            let tagline = baseTagline;
+            let subLabel = 'ENDS AT 05:30 PM';
+
+            if (mockState === 'break') {
+                accent = '#38bdf8';
+                tagline = 'on break';
+                subLabel = 'TIMER PAUSED · ON BREAK';
+            } else if (mockState === 'overtime') {
+                accent = '#eab308';
+                tagline = 'overtime';
+                subLabel = 'TARGET REACHED · OVERTIME';
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            if (blur > 0) ctx.filter = `blur(${blur}px)`;
+
+            if ((currentBgType === 'image' || currentBgType === 'preset_img') && activeImageObj) {
+                const scale = Math.max((canvas.width + 40) / activeImageObj.width, (canvas.height + 40) / activeImageObj.height);
+                const w = activeImageObj.width * scale;
+                const h = activeImageObj.height * scale;
+                ctx.drawImage(activeImageObj, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, c1);
+                grad.addColorStop(1, c2);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.restore();
+
+            ctx.fillStyle = `rgba(0, 0, 0, ${dim})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (currentOverlay === 'dots') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                for (let x = 25; x < canvas.width; x += 35) {
+                    for (let y = 25; y < canvas.height; y += 35) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            } else if (currentOverlay === 'vignette') {
+                const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 180, canvas.width / 2, canvas.height / 2, 600);
+                vig.addColorStop(0, 'rgba(0,0,0,0)');
+                vig.addColorStop(1, 'rgba(0,0,0,0.75)');
+                ctx.fillStyle = vig;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            if (mockState === 'overtime') {
+                ctx.save();
+                const glow = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 240, canvas.width / 2, canvas.height / 2, 650);
+                glow.addColorStop(0, 'rgba(234, 179, 8, 0)');
+                glow.addColorStop(1, 'rgba(234, 179, 8, 0.25)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = 'rgba(234, 179, 8, 0.75)';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+                ctx.restore();
+            }
+
+            const centerX = canvas.width / 2;
+            const hasParticipants = mockMemberCount > 0;
+            const topOffset = hasParticipants ? 0 : 40;
+
+            if (currentLayout === 'glass') {
+                ctx.save();
+                ctx.fillStyle = hexToRgba(glassHex, glassOpacity);
+                const glassTop = hasParticipants ? 45 : 75;
+                const glassBottom = hasParticipants ? 485 : canvas.height - 75;
+                ctx.beginPath();
+                ctx.roundRect(110, glassTop, canvas.width - 220, glassBottom - glassTop, 28);
+                ctx.fill();
+                if (currentGlassBorder) {
+                    ctx.strokeStyle = accent;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SESSION · 240M', centerX, 105 + topOffset);
+
+            ctx.font = 'bold 24px Inter, sans-serif';
+            const textW = ctx.measureText(tagline).width;
+            const dotX = centerX - (textW / 2) - 10;
+            const dotY = 132 + topOffset;
+
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.arc(dotX, dotY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillText(tagline, centerX + 8, 140 + topOffset);
+
+            const avatarSize = hasParticipants ? 108 : 120;
+            const avatarY = 218 + topOffset + (hasParticipants ? 0 : 12);
+            const avatarRadius = avatarSize / 2;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(centerX, avatarY, avatarRadius, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            if (userAvatarObj) {
+                ctx.drawImage(userAvatarObj, centerX - avatarRadius, avatarY - avatarRadius, avatarSize, avatarSize);
+            } else {
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(centerX - avatarRadius, avatarY - avatarRadius, avatarSize, avatarSize);
+            }
+            ctx.restore();
+
+            ctx.save();
+            if (currentLayout === 'ring') {
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.arc(centerX, avatarY, avatarRadius + 9, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = accent;
+                ctx.shadowColor = accent;
+                ctx.shadowBlur = 14;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(centerX, avatarY, avatarRadius + 9, -Math.PI / 2, (-Math.PI / 2) + (Math.PI * 2 * (mockState === 'overtime' ? 1 : 0.65)));
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(centerX, avatarY, avatarRadius + 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            const clockY = 430 + topOffset + (hasParticipants ? 0 : 18);
+            const safeFontName = currentFont.replace(/"/g, '');
+            const scaleFactor = FONT_SCALE[safeFontName] || 1.0;
+            const rawScaled = Math.round((hasParticipants ? baseClockSize * 0.92 : baseClockSize) * scaleFactor);
+            let fontSize = Math.max(52, Math.min(195, rawScaled));
+
+            const sampleClock = '02:22:00';
+            const maxClockWidth = canvas.width * 0.82;
+            while (fontSize > 48) {
+                ctx.font = `700 ${fontSize}px "${safeFontName}", monospace`;
+                if (ctx.measureText(sampleClock).width <= maxClockWidth) break;
+                fontSize -= 2;
+            }
+
+            ctx.fillStyle = mainText;
+            ctx.font = `700 ${fontSize}px "${safeFontName}", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(sampleClock, centerX, clockY);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.fillText(subLabel, centerX, clockY + 36);
+
+            drawPreviewGrid(mockMemberCount);
+        }
+
+        async function initSession() {
+            setupDragAndDrop();
+            await document.fonts.ready;
+
+            const savedDraft = loadDraftFromStorage();
+
+            if (!sessionToken) {
+                document.getElementById('saveBtn').disabled = true;
+                if (savedDraft) {
+                    await applyDraftState(savedDraft);
+                    document.getElementById('statusMsg').innerText = 'Draft restored. Open via /theme in Discord to save.';
+                } else {
+                    document.getElementById('statusMsg').innerText = 'Open via /theme in Discord to enable saving.';
+                    renderCanvas();
+                }
+                isInitializing = false;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/session/${sessionToken}`);
+                if (!res.ok) {
+                    document.getElementById('saveBtn').disabled = true;
+                    if (savedDraft) {
+                        await applyDraftState(savedDraft);
+                        document.getElementById('statusMsg').style.color = '#f59e0b';
+                        document.getElementById('statusMsg').innerText = 'Draft kept locally. Run /theme again to save.';
+                    } else {
+                        document.getElementById('statusMsg').style.color = '#ef4444';
+                        document.getElementById('statusMsg').innerText = 'Link expired. Run /theme again.';
+                        renderCanvas();
+                    }
+                    isInitializing = false;
+                    return;
+                }
+
+                const { user, theme } = await res.json();
+                document.getElementById('userNameDisplay').innerText = user.username;
+
+                if (user.avatar) {
+                    const topImg = document.createElement('img');
+                    topImg.src = user.avatar;
+                    document.getElementById('userBadge').prepend(topImg);
+
+                    const avImg = new Image();
+                    avImg.crossOrigin = 'anonymous';
+                    avImg.onload = () => {
+                        userAvatarObj = avImg;
+                        document.getElementById('syncAvatarBtn').disabled = false;
+                        renderCanvas();
+                    };
+                    avImg.src = user.avatar;
+                }
+
+                if (savedDraft) {
+                    await applyDraftState(savedDraft);
+                    document.getElementById('statusMsg').style.color = '#f59e0b';
+                    document.getElementById('statusMsg').innerText = 'Unsaved local draft restored.';
+                    isInitializing = false;
+                    setUnsavedState(true);
+                    return;
+                }
+
+                if (theme && typeof theme === 'object' && Object.keys(theme).length > 0) {
+                    document.getElementById('accentColor').value = (theme.accent_color === '#000000') ? '#d48c46' : (theme.accent_color || '#d48c46');
+                    document.getElementById('glassColor').value = theme.glass_color || '#0f172a';
+                    document.getElementById('glassOpacity').value = Math.round((theme.glass_opacity ?? 0.45) * 100);
+                    document.getElementById('textColor').value = theme.text_color || '#f5ebd6';
+                    document.getElementById('clockSize').value = theme.clock_size || 140;
+                    document.getElementById('blurLevel').value = theme.blur_level || 0;
+                    document.getElementById('dimLevel').value = Math.round((theme.dim_level ?? 0.25) * 100);
+                    document.getElementById('taglineInput').value = theme.tagline || 'in session';
+
+                    if (theme.layout_style) setOption('layout', theme.layout_style, false);
+                    if (theme.overlay_effect) setOption('overlay', theme.overlay_effect, false);
+                    setGlassBorder(theme.glass_border !== false, false);
+
+                    if (theme.font_style) {
+                        const sel = document.getElementById('fontSelect');
+                        const existsInDropdown = Array.from(sel.options).some(opt => opt.value === theme.font_style);
+                        if (existsInDropdown) {
+                            sel.value = theme.font_style;
+                        } else {
+                            sel.value = '__custom__';
+                            document.getElementById('customFontBox').style.display = 'flex';
+                            document.getElementById('customFontInput').value = theme.font_style;
+                        }
+                        await loadBrowserGoogleFont(theme.font_style);
+                    }
+
+                    if ((theme.bg_type === 'image' || theme.bg_type === 'preset_img') && theme.bg_value) {
+                        switchBgType(theme.bg_type, false);
+                        loadOnlineImage(theme.bg_value, false);
+                    } else if (theme.bg_value) {
+                        const colors = theme.bg_value.split(',');
+                        if (colors[0]) document.getElementById('color1').value = colors[0];
+                        if (colors[1]) document.getElementById('color2').value = colors[1];
+                        renderCanvas();
+                    }
+                } else {
+                    renderCanvas();
+                }
+                isInitializing = false;
+                setUnsavedState(false);
+            } catch (e) {
+                isInitializing = false;
+                renderCanvas();
+            }
+        }
+
+        async function saveTheme() {
+            const btn = document.getElementById('saveBtn');
+            const status = document.getElementById('statusMsg');
+            btn.disabled = true;
+            status.style.color = '#71717a';
+            status.innerText = 'Saving...';
+
+            const bgValue = (currentBgType === 'image' || currentBgType === 'preset_img')
+                ? activeImageData
+                : `${document.getElementById('color1').value},${document.getElementById('color2').value}`;
+
+            if ((currentBgType === 'image' || currentBgType === 'preset_img') && !activeImageData) {
+                status.style.color = '#ef4444';
+                status.innerText = 'Select an image first.';
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/save-theme`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        token: sessionToken,
+                        bgType: currentBgType,
+                        bgValue,
+                        accentColor: document.getElementById('accentColor').value,
+                        glassColor: document.getElementById('glassColor').value,
+                        glassOpacity: parseInt(document.getElementById('glassOpacity').value) / 100,
+                        glassBorder: currentGlassBorder,
+                        textColor: document.getElementById('textColor').value,
+                        clockSize: parseInt(document.getElementById('clockSize').value) || 140,
+                        blurLevel: parseInt(document.getElementById('blurLevel').value),
+                        dimLevel: parseInt(document.getElementById('dimLevel').value) / 100,
+                        tagline: document.getElementById('taglineInput').value,
+                        layoutStyle: currentLayout,
+                        fontStyle: currentFont,
+                        overlayEffect: currentOverlay
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    status.style.color = '#22c55e';
+                    status.innerText = 'Saved.';
+                    btn.disabled = false;
+                    clearDraftFromStorage();
+                    setUnsavedState(false);
+                    return;
+                } else {
+                    status.style.color = '#ef4444';
+                    status.innerText = data.error || 'Failed to save.';
+                }
+            } catch (err) {
+                status.style.color = '#ef4444';
+                status.innerText = 'Failed to save.';
+            }
+            btn.disabled = false;
+        }
+
+        initSession();
+    </script>
+</body>
+</html>
